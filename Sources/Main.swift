@@ -4,6 +4,10 @@ import IOKit.hid
 @main
 enum Main {
     static func main() {
+        // Run by launchd when the F99 is plugged in, for "Fix Mac keys".
+        if CommandLine.arguments.contains(MacKeys.helperFlag) {
+            MacKeys.runHelper()
+        }
         if CommandLine.arguments.contains("--info") {
             exit(CLI.info())
         }

@@ -8,6 +8,7 @@ import AVFoundation
 struct SettingsTab: View {
     @EnvironmentObject var model: AppModel
     @StateObject private var loginError = ViewState<String?>(nil)
+    @StateObject private var macKeysError = ViewState<String?>(nil)
     @StateObject private var confirmReset = ViewState(false)
     @StateObject private var confirmRestore = ViewState(false)
 
@@ -77,6 +78,17 @@ struct SettingsTab: View {
             }
             Section("Keyboard") {
                 StatusLine()
+                Toggle(isOn: Binding(get: { model.settings.macKeys },
+                                     set: { macKeysError.value = model.setMacKeys($0) })) {
+                    Text("Fix Mac keys")
+                    Text("If ⌘ types å or ç and the brightness keys do nothing, the keyboard is in Windows mode. Press Fn + E to switch it back to Mac mode. If that doesn't work, turn this on: it swaps ⌘ and ⌥ and makes the brightness keys work, on the F99 only.")
+                }
+                if let error = macKeysError.value {
+                    Text(error).font(.caption).foregroundStyle(.red)
+                } else if model.settings.macKeys && MacKeys.needsApproval {
+                    Text("To keep the fix after you replug the keyboard, allow F99 Mood under System Settings › General › Login Items.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 HStack {
                     Button("Reconnect") { model.connect() }.disabled(model.busy)
                     Button("Restore original lighting…") { confirmRestore.value = true }

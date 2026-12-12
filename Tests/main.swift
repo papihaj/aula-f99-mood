@@ -671,4 +671,33 @@ overlay.paint = [wKey.led: RGB(1, 0, 0)]
 let overlayFrame = overlay.render()
 check(overlayFrame[wKey.led * 3] > 200 && overlayFrame[wKey.led * 3 + 1] < 20 && overlayFrame[wKey.led * 3 + 2] < 20, "paint shows over a live effect")
 
+// Fix Mac keys: Win and Alt swap on both sides, brightness goes to F14/F15,
+// and turning it off clears the remap.
+let onValue = MacKeys.hidutilValue(true)
+check(onValue.contains("\"HIDKeyboardModifierMappingSrc\":0x7000000E3,\"HIDKeyboardModifierMappingDst\":0x7000000E2"), "left Win becomes ⌥")
+check(onValue.contains("\"HIDKeyboardModifierMappingSrc\":0x7000000E2,\"HIDKeyboardModifierMappingDst\":0x7000000E3"), "left Alt becomes ⌘")
+check(onValue.contains("0xC00000070,\"HIDKeyboardModifierMappingDst\":0x700000069"), "brightness down is F14")
+check(onValue.contains("0xC0000006F,\"HIDKeyboardModifierMappingDst\":0x70000006A"), "brightness up is F15")
+check((try? JSONSerialization.jsonObject(with: Data(onValue.replacingOccurrences(of: #"0x([0-9A-F]+)"#, with: "1", options: .regularExpression).utf8))) != nil, "remap is well-formed")
+check(MacKeys.hidutilValue(false) == "{\"UserKeyMapping\":[]}", "off clears the remap")
+check(MacKeys.matching == "{\"VendorID\":0x258a,\"ProductID\":0x10c}", "only the F99 is remapped")
+for (from, to) in MacKeys.mapping where from >> 32 == 7 {
+    check(MacKeys.mapping.contains { $0 == (to, from) }, "modifier swap goes both ways")
+}
+
+// With the keys swapped, pressing the Win key (arrives as ⌥) lights LWin.
+let lWin = F99.keys.first { $0.name == "LWin" }!.led
+let lAlt = F99.keys.first { $0.name == "LAlt" }!.led
+check(KeyMap.led(forKeyCode: 55) == lWin && KeyMap.led(forKeyCode: 58) == lAlt, "Windows mode: ⌘ is Win")
+KeyMap.modifiersSwapped = true
+check(KeyMap.led(forKeyCode: 58) == lWin && KeyMap.led(forKeyCode: 55) == lAlt, "swapped: ⌥ is Win, ⌘ is Alt")
+check(KeyMap.led(forKeyCode: 12) == qLED, "swapping leaves other keys alone")
+KeyMap.modifiersSwapped = false
+
+// The setting is off for older files and round-trips.
+check(stripStyle("").macKeys == false, "Fix Mac keys starts off")
+var withMacKeys = stripStyle("")
+withMacKeys.macKeys = true
+check((try! JSONDecoder().decode(AppSettings.self, from: Storage.encode(withMacKeys))).macKeys, "Fix Mac keys round-trips")
+
 if failures == 0 { print("All tests passed.") } else { print("\(failures) test(s) failed."); exit(1) }

@@ -2,6 +2,14 @@
 
 What's new in each version of F99 Mood.
 
+## Unreleased
+
+- Fix Mac keys (Settings › Keyboard): if the keyboard gets stuck in Windows
+  mode, ⌘ types å or ç and the brightness keys do nothing. Turn this on to
+  swap ⌘ and ⌥ and make the brightness keys work again, on the F99 only. It
+  keeps working after you unplug the keyboard or restart your Mac, even when
+  F99 Mood is closed.
+
 ## 1.0.2 (22 October 2026)
 
 - Typing sounds: Creamy and Creamy light no longer make a deep thud, like

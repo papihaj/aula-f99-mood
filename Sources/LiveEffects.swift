@@ -444,8 +444,14 @@ enum KeyMap {
         return event.modifierFlags.contains(flag)
     }
 
+    /// "Fix Mac keys" is on: the left Win key arrives as ⌥ (58) and the left
+    /// Alt key as ⌘ (55), so swap them back to light the key really pressed.
+    nonisolated(unsafe) static var modifiersSwapped = false
+
     static func led(forKeyCode code: UInt16) -> Int? {
         if code == 76 { return F99.keys.last { $0.name == "Enter" }?.led } // keypad Enter
+        var code = code
+        if modifiersSwapped { code = code == 55 ? 58 : code == 58 ? 55 : code }
         guard let name = names[code] else { return nil }
         return F99.keys.first { $0.name == name }?.led
     }

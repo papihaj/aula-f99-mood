@@ -91,6 +91,10 @@ and click Turn on next to that permission.
 
 - **The app can't find your F99:** try a different USB-C cable, plug it
   straight into your Mac, and click Reconnect in the app's Settings.
+- **⌘ types å or ç, or the brightness keys do nothing:** the keyboard is
+  in Windows mode, probably because Fn + W was pressed by accident. Press
+  Fn + E to switch it back to Mac mode. If that doesn't work, turn on Fix Mac
+  keys in the app's Settings.
 - **The keys stay dark:** click Restore original lighting in the app's
   Settings. The app puts back the lighting your keyboard had before.
 - **Something else:** please

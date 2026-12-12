@@ -5,7 +5,7 @@ cd "${0:A:h}"
 
 mkdir -p build
 echo "Running tests…"
-swiftc -swift-version 5 -O Sources/F99.swift Sources/F99Layout.swift Sources/ConfigPage.swift Sources/Music.swift Sources/Keyboard.swift Sources/Settings.swift Sources/LiveEffects.swift Tests/main.swift -framework IOKit -framework Accelerate -o build/tests
+swiftc -swift-version 5 -O Sources/F99.swift Sources/F99Layout.swift Sources/ConfigPage.swift Sources/Music.swift Sources/Keyboard.swift Sources/Settings.swift Sources/LiveEffects.swift Sources/MacKeys.swift Tests/main.swift -framework IOKit -framework Accelerate -framework ServiceManagement -o build/tests
 ./build/tests
 
 APP="build/F99 Mood.app"
@@ -17,6 +17,9 @@ cp Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # Typing sounds: recorded keystrokes (CC0, see Resources/Sounds/CREDITS.md).
 cp -R Resources/Sounds "$APP/Contents/Resources/Sounds"
+# The "Fix Mac keys" helper's launchd job (see Sources/MacKeys.swift).
+mkdir -p "$APP/Contents/Library/LaunchAgents"
+cp Resources/local.f99mood.mackeys.plist "$APP/Contents/Library/LaunchAgents/"
 
 echo "Building app…"
 # ARCHS="arm64 x86_64" builds one app for both Apple silicon and Intel Macs.

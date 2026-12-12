@@ -356,6 +356,9 @@ struct AppSettings: Codable {
     var keepPlayingAfterQuit = false
     /// Start music mode when the app opens.
     var musicAtLaunch = false
+    /// Swap ⌘ / ⌥ and fix the brightness keys for an F99 stuck in Windows
+    /// mode (see `MacKeys`).
+    var macKeys = false
     /// The welcome screen has been seen.
     var welcomeDone = false
     /// Moods that switch on at set times.
@@ -425,6 +428,7 @@ struct AppSettings: Codable {
         showInDock = opt(.showInDock) ?? true
         keepPlayingAfterQuit = opt(.keepPlayingAfterQuit) ?? false
         musicAtLaunch = opt(.musicAtLaunch) ?? false
+        macKeys = opt(.macKeys) ?? false
         // A file saved before the welcome screen existed belongs to someone
         // who has already set the app up.
         welcomeDone = opt(.welcomeDone) ?? true

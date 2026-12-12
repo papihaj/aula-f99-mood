@@ -133,6 +133,8 @@ final class AppModel: ObservableObject {
         Self.current = self
         registerHotkeys()
         wasPresent = Keyboard.isPresent
+        KeyMap.modifiersSwapped = settings.macKeys
+        reapplyMacKeys()
         connect()
         // Without a keyboard, still show the start-up mood on screen.
         if !wasPresent { DispatchQueue.main.async { [weak self] in self?.applyStartupMood() } }
@@ -220,6 +222,7 @@ final class AppModel: ObservableObject {
         } else if present, !wasPresent, !busy {
             // Only try when the cable has just been plugged in, so a failure
             // (say, missing permission) doesn't repeat every few seconds.
+            reapplyMacKeys()
             connect()
         }
     }
@@ -410,6 +413,25 @@ final class AppModel: ObservableObject {
         guard let id = settings.awayMoodID,
               let mood = settings.moods.first(where: { $0.id == id }), mood.live == nil else { return nil }
         return mood.lighting
+    }
+
+    /// "Fix Mac keys": remap now, and keep the helper that remaps after a
+    /// replug in step. Returns an error message if something was refused.
+    func setMacKeys(_ on: Bool) -> String? {
+        settings.macKeys = on
+        KeyMap.modifiersSwapped = on
+        let helperError = MacKeys.setHelper(on)
+        guard MacKeys.apply(on) || !Keyboard.isPresent else {
+            return "macOS didn't let F99 Mood change the keys."
+        }
+        return helperError
+    }
+
+    /// Put the remap back after the keyboard was plugged in or the Mac woke,
+    /// in case the helper isn't allowed to run.
+    func reapplyMacKeys() {
+        guard settings.macKeys else { return }
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1) { MacKeys.apply(true) }
     }
 
     func setKeepKeysLit(_ on: Bool) {

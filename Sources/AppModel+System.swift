@@ -59,6 +59,7 @@ extension AppModel {
                 // as it appears. Hold the schedule until then.
                 guard Keyboard.isPresent else { return }
                 self.wasPresent = true
+                self.reapplyMacKeys()
                 self.connect()
             }
         }
