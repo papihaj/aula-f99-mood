@@ -134,6 +134,9 @@ final class AppModel: ObservableObject {
         registerHotkeys()
         wasPresent = Keyboard.isPresent
         KeyMap.modifiersSwapped = settings.macKeys
+        // Keep the helper in step with the setting, so an old helper can't
+        // swap the keys back after the setting was turned off.
+        _ = MacKeys.setHelper(settings.macKeys)
         reapplyMacKeys()
         connect()
         // Without a keyboard, still show the start-up mood on screen.

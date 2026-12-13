@@ -67,7 +67,9 @@ enum MacKeys {
     static func setHelper(_ on: Bool) -> String? {
         do {
             if on {
-                if agent.status != .enabled { try agent.register() }
+                // Waiting for approval is already registered; registering
+                // again would only ask again.
+                if agent.status != .enabled && agent.status != .requiresApproval { try agent.register() }
             } else if agent.status != .notRegistered {
                 try agent.unregister()
             }
